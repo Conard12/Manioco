@@ -26,3 +26,5 @@ test-error.js
 git_files.txt
 git_msg.txt
 coverage/
+
+minio.exe
