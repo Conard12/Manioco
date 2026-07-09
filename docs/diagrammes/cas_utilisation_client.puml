@@ -1,0 +1,100 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam ranksep 80
+skinparam nodesep 20
+
+' Acteurs
+actor Client as "Client (Acheteur)"
+actor FedaPay as "FedaPay\n(Passerelle de Paiement)"
+actor ServiceNotif as "Service de Notification\n(ex. Gmail / SMTP)"
+
+package "SYSTEME MANIOCO - Espace Client" {
+  ' Cas d'authentification placé en haut
+  usecase UC_Auth as "S'authentifier"
+  usecase UC_Inscrire as "S'inscrire (Créer un compte)"
+  
+  ' Navigation
+  usecase UC_ConsulCatalog as "Consulter le catalogue"
+  usecase UC_RechProd as "Rechercher un produit (mots-clés)"
+  usecase UC_FiltrerProd as "Filtrer les produits par catégorie"
+  
+  ' Panier
+  usecase UC_GerPanier as "Gérer le panier"
+  usecase UC_AjoutPanier as "Ajouter un produit au panier"
+  usecase UC_ModifQuantite as "Modifier la quantité d'un produit"
+  usecase UC_RetraitPanier as "Retirer un produit du panier"
+  usecase UC_ViderPanier as "Vider le panier"
+  
+  ' Commande & Paiement
+  usecase UC_PassCmd as "Passer une commande"
+  usecase UC_ValiderTel as "Saisir & valider son téléphone"
+  usecase UC_PayCmd as "Payer la commande"
+  usecase UC_AnnulerCmd as "Annuler la commande"
+  usecase UC_EnvoyerFacture as "Envoyer la facture par email"
+  
+  ' Communication
+  usecase UC_Discuter as "Discuter via la messagerie"
+  usecase UC_EnvoyerMsg as "Envoyer un message au vendeur"
+  usecase UC_ConsulDiscut as "Consulter l'historique des messages"
+  
+  ' Signalements (Spécifique aux clients)
+  usecase UC_Signaler as "Signaler un vendeur ou une boutique"
+  usecase UC_ChoisirMotif as "Sélectionner le motif (Fraude, non-conforme, retard...)"
+  usecase UC_RedigerDetails as "Rédiger la description du problème"
+}
+
+' --- RELATIONS ACTEUR (Gauche) ---
+Client --> UC_Inscrire
+Client --> UC_ConsulCatalog
+Client --> UC_GerPanier
+Client --> UC_PassCmd
+Client --> UC_Discuter
+Client --> UC_Signaler
+
+' --- LIAISONS ENTRE CAS (Extensions et Inclusions) ---
+
+' Catalogue (Actions de recherche optionnelles)
+UC_RechProd -left..> UC_ConsulCatalog : <<extend>>
+UC_FiltrerProd -left..> UC_ConsulCatalog : <<extend>>
+
+' Panier (Actions unitaires optionnelles)
+UC_AjoutPanier -left..> UC_GerPanier : <<extend>>
+UC_ModifQuantite -left..> UC_GerPanier : <<extend>>
+UC_RetraitPanier -left..> UC_GerPanier : <<extend>>
+UC_ViderPanier -left..> UC_GerPanier : <<extend>>
+
+' Commande (Toutes les étapes sont obligatoires lors du passage de commande)
+UC_PassCmd -right..> UC_ValiderTel : <<include>>
+UC_PassCmd -right..> UC_PayCmd : <<include>>
+UC_AnnulerCmd -left..> UC_PassCmd : <<extend>>
+
+' Paiement & Facturation
+UC_PayCmd -right..> UC_EnvoyerFacture : <<include>>
+UC_PayCmd --> FedaPay
+UC_EnvoyerFacture --> ServiceNotif
+
+' Messagerie (Actions optionnelles)
+UC_EnvoyerMsg -left..> UC_Discuter : <<extend>>
+UC_ConsulDiscut -left..> UC_Discuter : <<extend>>
+
+' Signalement (Saisies obligatoires pour finaliser un signalement)
+UC_Signaler -right..> UC_ChoisirMotif : <<include>>
+UC_Signaler -right..> UC_RedigerDetails : <<include>>
+
+' --- INCLUSIONS D'AUTHENTIFICATION ÉPURÉES (Seulement sur les cas racines) ---
+UC_GerPanier ..> UC_Auth : <<include>>
+UC_PassCmd ..> UC_Auth : <<include>>
+UC_Discuter ..> UC_Auth : <<include>>
+UC_Signaler ..> UC_Auth : <<include>>
+
+' Note sur le signalement
+note right of UC_Signaler
+  **Condition**
+  --
+  Lié à une commande spécifique.
+end note
+
+@endum

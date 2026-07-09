@@ -1,0 +1,110 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+
+' Définition des Acteurs
+actor Client as "Client (Acheteur)"
+actor Vendeur as "Vendeur"
+actor Admin as "Administrateur"
+actor FedaPay as "FedaPay\n(Passerelle de Paiement)"
+actor ServiceNotif as "Service de Notification\n(ex. Gmail / SMTP)"
+
+package "SYSTEME MANIOCO" {
+  ' Cas d'utilisation généraux
+  usecase UC_Auth as "S'authentifier"
+  usecase UC_Inscrire as "S'inscrire (Créer un compte)"
+  usecase UC_Discuter as "Discuter via la messagerie"
+  usecase UC_OuvrirTicket as "Ouvrir un ticket de support"
+  
+  ' Cas d'utilisation spécifiques - Client
+  usecase UC_ConsulCatalog as "Consulter le catalogue\n(Rechercher, Filtrer)"
+  usecase UC_GerPanier as "Gérer le panier"
+  usecase UC_PassCmd as "Passer une commande"
+  usecase UC_PayCmd as "Payer la commande"
+  usecase UC_Signaler as "Signaler un vendeur\nou une boutique"
+  usecase UC_AnnulerCmd as "Annuler la commande"
+  
+  ' Cas d'utilisation Système / Notification
+  usecase UC_EnvoyerFacture as "Envoyer la facture par email"
+  
+  ' Cas d'utilisation spécifiques - Vendeur
+  usecase UC_GerCmdVend as "Gérer ses commandes"
+  usecase UC_JustifAnnul as "Justifier une annulation"
+  usecase UC_GerProd as "Gérer ses produits\net ses stocks"
+  usecase UC_ConfigBoutique as "Configurer sa boutique"
+  usecase UC_SoumettreKYC as "Soumettre son KYC\n(Vérification d'identité)"
+  
+  ' Cas d'utilisation spécifiques - Administrateur
+  usecase UC_TraiterTicket as "Traiter les tickets\nde support"
+  usecase UC_TraiterSignal as "Traiter les signalements"
+  usecase UC_ModComptes as "Suspendre / Activer\ndes comptes"
+  usecase UC_ValiderKYC as "Valider / Rejeter\nles dossiers KYC"
+  usecase UC_SuivreCommissions as "Consulter les rapports financiers\n(Suivi des commissions)"
+}
+
+' --- RELATIONS ACTEURS ---
+
+' Relations Client
+Client --> UC_ConsulCatalog
+Client --> UC_GerPanier
+Client --> UC_PassCmd
+Client --> UC_Signaler
+Client --> UC_Discuter
+Client --> UC_OuvrirTicket
+Client --> UC_Inscrire
+
+' Relations Vendeur
+Vendeur --> UC_Inscrire
+Vendeur --> UC_SoumettreKYC
+Vendeur --> UC_ConfigBoutique
+Vendeur --> UC_GerProd
+Vendeur --> UC_GerCmdVend
+Vendeur --> UC_Discuter
+Vendeur --> UC_OuvrirTicket
+
+' Relations Admin
+Admin --> UC_ValiderKYC
+Admin --> UC_ModComptes
+Admin --> UC_TraiterSignal
+Admin --> UC_TraiterTicket
+Admin --> UC_SuivreCommissions
+
+' --- RELATIONS DÉPENDANCES ET LIAISONS ---
+
+' Processus d'achat, paiement et envoi de mail
+UC_PassCmd ..> UC_PayCmd : <<include>>
+UC_PayCmd --> FedaPay
+UC_PayCmd ..> UC_EnvoyerFacture : <<include>>
+UC_EnvoyerFacture --> ServiceNotif
+
+' Annulations
+UC_AnnulerCmd ..> UC_PassCmd : <<extend>>
+UC_JustifAnnul ..> UC_GerCmdVend : <<extend>>
+
+' --- INCLUSIONS D'AUTHENTIFICATION ---
+UC_PassCmd ..> UC_Auth : <<include>>
+UC_GerPanier ..> UC_Auth : <<include>>
+UC_Signaler ..> UC_Auth : <<include>>
+UC_Discuter ..> UC_Auth : <<include>>
+UC_OuvrirTicket ..> UC_Auth : <<include>>
+UC_GerCmdVend ..> UC_Auth : <<include>>
+UC_GerProd ..> UC_Auth : <<include>>
+UC_ConfigBoutique ..> UC_Auth : <<include>>
+UC_SoumettreKYC ..> UC_Auth : <<include>>
+UC_ValiderKYC ..> UC_Auth : <<include>>
+UC_ModComptes ..> UC_Auth : <<include>>
+UC_TraiterSignal ..> UC_Auth : <<include>>
+UC_TraiterTicket ..> UC_Auth : <<include>>
+UC_SuivreCommissions ..> UC_Auth : <<include>>
+
+' --- NOTES / CONTRAINTES DE MODÉLISATION ---
+note top of UC_SuivreCommissions
+  **Règle de gestion (Commission)**
+  --
+  Prélèvement automatique de 10%
+  sur chaque commande payée.
+end note
+
+@endum

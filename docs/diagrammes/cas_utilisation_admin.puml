@@ -1,0 +1,87 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam ranksep 80
+skinparam nodesep 20
+
+' Acteurs
+actor Admin as "Administrateur"
+
+package "SYSTEME MANIOCO - Espace Administrateur" {
+  ' Authentification en haut
+  usecase UC_Auth as "S'authentifier"
+  
+  ' Gestion des Utilisateurs & KYC
+  usecase UC_GerUtilisateurs as "Gérer les utilisateurs et KYC"
+  usecase UC_ConsulComptes as "Consulter les comptes (Clients/Vendeurs)"
+  usecase UC_SuspendreCompte as "Suspendre / Activer un compte"
+  usecase UC_ConsulKYC as "Consulter les dossiers KYC en attente"
+  usecase UC_ValiderKYC as "Valider un dossier KYC"
+  usecase UC_RejeterKYC as "Rejeter un dossier KYC (avec motif)"
+  
+  ' Gestion du Support (Spécifique aux Vendeurs)
+  usecase UC_TraiterTicket as "Traiter les tickets de support (Vendeurs)"
+  usecase UC_ConsulTickets as "Consulter les tickets ouverts/en cours"
+  usecase UC_RepondreTicket as "Répondre à l'utilisateur (vendeur)"
+  usecase UC_ResoudreTicket as "Résoudre le problème"
+  usecase UC_CloturerTicket as "Clôturer le ticket de support"
+  
+  ' Gestion des Signalements (Spécifique aux Clients)
+  usecase UC_TraiterSignal as "Traiter les signalements (Clients)"
+  usecase UC_ConsulSignal as "Consulter la liste des signalements"
+  usecase UC_InspecterSignal as "Inspecter les détails (Boutique/Vendeur visé)"
+  usecase UC_Sanctionner as "Appliquer une sanction disciplinaire"
+  
+  ' Finances
+  usecase UC_SuivreCommissions as "Consulter les rapports financiers"
+  usecase UC_ConsulCA as "Consulter le Chiffre d'Affaires global"
+  usecase UC_CalculCommission as "Visualiser les 10 % de commissions prélevées"
+}
+
+' --- RELATIONS ACTEUR (Gauche) ---
+Admin --> UC_GerUtilisateurs
+Admin --> UC_TraiterTicket
+Admin --> UC_TraiterSignal
+Admin --> UC_SuivreCommissions
+
+' --- LIAISONS ENTRE CAS (Extensions et Inclusions) ---
+
+' Gestion des Utilisateurs & KYC (Consulter est obligatoire, les actions sont optionnelles)
+UC_GerUtilisateurs -right..> UC_ConsulComptes : <<include>>
+UC_GerUtilisateurs -right..> UC_ConsulKYC : <<include>>
+UC_SuspendreCompte -left..> UC_ConsulComptes : <<extend>>
+UC_ValiderKYC -left..> UC_ConsulKYC : <<extend>>
+UC_RejeterKYC -left..> UC_ConsulKYC : <<extend>>
+
+' Gestion du Support (Consulter est obligatoire, les réponses et clôtures sont optionnelles)
+UC_TraiterTicket -right..> UC_ConsulTickets : <<include>>
+UC_RepondreTicket -left..> UC_ConsulTickets : <<extend>>
+UC_ResoudreTicket -left..> UC_ConsulTickets : <<extend>>
+UC_CloturerTicket -left..> UC_ConsulTickets : <<extend>>
+
+' Gestion des Signalements (Consulter est obligatoire, inspecter/sanctionner sont optionnelles)
+UC_TraiterSignal -right..> UC_ConsulSignal : <<include>>
+UC_InspecterSignal -left..> UC_ConsulSignal : <<extend>>
+UC_Sanctionner -left..> UC_ConsulSignal : <<extend>>
+
+' Finances (Consultations financières optionnelles)
+UC_ConsulCA -left..> UC_SuivreCommissions : <<extend>>
+UC_CalculCommission -left..> UC_SuivreCommissions : <<extend>>
+
+' --- INCLUSIONS D'AUTHENTIFICATION ÉPURÉES (Seulement sur les cas racines) ---
+UC_GerUtilisateurs ..> UC_Auth : <<include>>
+UC_TraiterTicket ..> UC_Auth : <<include>>
+UC_TraiterSignal ..> UC_Auth : <<include>>
+UC_SuivreCommissions ..> UC_Auth : <<include>>
+
+' Notes sur le diagramme
+note top of UC_CalculCommission
+  **Règle de gestion**
+  --
+  Commissions de 10%
+  calculées par transaction.
+end note
+
+@endum

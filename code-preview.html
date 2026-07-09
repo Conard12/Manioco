@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Afrigari - Justificatifs de Sécurité pour le Jury</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Prism.js Tomorrow Night Theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #151f32;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --editor-bg: #050811;
+      --border-color: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto 24px auto;
+    }
+
+    .instructions {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      font-size: 0.95rem;
+    }
+
+    .instructions h3 {
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .instructions ol {
+      padding-left: 20px;
+    }
+
+    .instructions li {
+      margin-bottom: 6px;
+    }
+
+    /* Tabs Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn:hover {
+      background: #1e293b;
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Explanation Banner */
+    .explanation-banner {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    .explanation-banner h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .explanation-banner p {
+      color: #cbd5e1;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .explanation-banner ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .explanation-banner li {
+      margin-bottom: 4px;
+    }
+
+    /* Code Block Layout */
+    .code-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .code-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .file-path {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 400;
+    }
+
+    /* VS Code Window Mockup */
+    .editor-window {
+      background-color: var(--editor-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.6), 0 10px 15px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    .editor-header {
+      background-color: #0d131f;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #111827;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background-color: #ef4444; }
+    .dot-yellow { background-color: #f59e0b; }
+    .dot-green { background-color: #10b981; }
+
+    .window-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .window-actions {
+      color: #475569;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Pre overrides */
+    pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 24px !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 0.95rem !important;
+      overflow-x: auto;
+    }
+
+    code[class*="language-"] {
+      font-family: 'JetBrains Mono', monospace !important;
+      text-shadow: none !important;
+    }
+
+    /* Syntax Highlighting Tweaks */
+    .token.comment, .token.prolog, .token.doctype, .token.cdata {
+      color: #6272a4 !important; /* Cool bluish gray */
+      font-style: italic;
+    }
+    .token.keyword {
+      color: #ff79c6 !important; /* Pink keyword */
+    }
+    .token.string, .token.attr-value {
+      color: #f1fa8c !important; /* Yellow string */
+    }
+    .token.function {
+      color: #50fa7b !important; /* Green function */
+    }
+    .token.class-name, .token.maybe-class-name {
+      color: #8be9fd !important; /* Cyan class */
+    }
+    .token.number, .token.boolean {
+      color: #bd93f9 !important; /* Purple number/bool */
+    }
+    .token.operator {
+      color: #ff79c6 !important;
+    }
+    .token.decorator {
+      color: #ffb86c !important; /* Orange decorator */
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Afrigari - Preuves de Sécurité (Jury)</h1>
+      <p class="subtitle">Captures d'écran prêtes à l'emploi avec votre vrai code pour valider les 4 points de sécurité exigés par votre enseignant.</p>
+      
+      <div class="instructions">
+        <h3>🚀 Instructions rapides :</h3>
+        <ol>
+          <li>Naviguez parmi les 4 sections ci-dessous (Authentification, Bcrypt, Helmet, DTOs).</li>
+          <li>Appuyez sur <strong>Windows + Maj + S</strong> et capturez la fenêtre de code souhaitée.</li>
+          <li>Collez l'image dans votre document Word (<strong>Ctrl + V</strong>) sous le paragraphe correspondant.</li>
+        </ol>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-auth')">🔑 1. Authentification & Guards</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-bcrypt')">🔒 2. Chiffrement (Bcrypt)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-helmet')">🛡️ 3. Protection HTTP (Helmet)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-validator')">✅ 4. Validation (DTOs)</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: AUTH & GUARDS -->
+      <div id="tab-auth" class="tab-content active">
+        <div class="explanation-banner">
+          <h2>1. Authentification & Autorisation</h2>
+          <p>L'authentification utilise des JWT (JSON Web Tokens). Le décodage et la validation des rôles (Client, Vendeur, Admin) s'effectuent via les Guards NestJS.</p>
+          <ul>
+            <li><strong>jwt.strategy.ts</strong> : Extrait le token bearer de l'en-tête HTTP et valide la signature cryptographique.</li>
+            <li><strong>roles.guard.ts</strong> : Compare le rôle stocké dans le JWT avec les rôles autorisés sur la route.</li>
+            <li><strong>users.controller.ts</strong> : Exemple concret d'utilisation des décorateurs <code>@UseGuards</code> et <code>@Roles</code> sur une route réservée.</li>
+          </ul>
+        </div>
+
+        <div class="code-grid">
+          <!-- 1a. Controller Usage -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Protection d'une route par Guards et Rôles</span>
+              <span class="file-path">backend/src/core/users/users.controller.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">users.controller.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">  @ApiOperation({ summary: 'Create a new Admin (Super Admin only)' })
+  @ApiResponse({ status: 201, description: 'Admin created successfully' })
+  @UseGuards(JwtAuthGuard, RolesGuard) // <-- Protection par JWT et Vérification des rôles
+  @Roles(UserRole.SUPER_ADMIN)        // <-- Seul le rôle SUPER_ADMIN peut franchir ce Guard
+  @Post('admin')
+  async createAdmin(
+    @Body() createUserDto: CreateUserDto,
+    @CurrentUser() admin: AuthenticatedUser,
+  ) {
+    createUserDto.role = UserRole.ADMIN;
+    return this.usersService.create(createUserDto);
+  }</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1b. Jwt Strategy -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Stratégie d'extraction et de validation du JWT</span>
+              <span class="file-path">backend/src/core/auth/strategies/jwt.strategy.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">jwt.strategy.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+  constructor(
+    configService: ConfigService,
+    private readonly usersService: UsersService,
+  ) {
+    super({
+      // Extrait automatiquement le token "Bearer <token>" de l'en-tête "Authorization"
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ignoreExpiration: false,
+      secretOrKey: configService.getOrThrow<string>('JWT_SECRET'),
+    });
+  }
+
+  async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
+    if (!payload?.email || !payload?.userId) {
+      throw new UnauthorizedException('Token invalide.');
+    }
+
+    const user = await this.usersService.findOne(payload.userId);
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non trouvé.');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      permissions: user.permissions || [],
+    };
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1c. Roles Guard -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Guard de Contrôle d'Accès par Rôle</span>
+              <span class="file-path">backend/src/common/guards/roles.guard.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">roles.guard.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly rolesService: RolesService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
+      ROLES_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (!requiredRoles || requiredRoles.length === 0) return true;
+
+    const request = context.switchToHttp().getRequest();
+    const user = request.user as { role?: UserRole } | undefined;
+
+    if (!user?.role) return false;
+
+    // Validation directe avec l'énumération des rôles système
+    if (requiredRoles.includes(user.role)) return true;
+
+    // Validation dynamique avec les rôles configurés en BDD
+    const dbRole = await this.rolesService.findByName(user.role);
+    if (!dbRole) return false;
+
+    // Super Admin possède tous les droits de contournement
+    if (dbRole.name === UserRole.SUPER_ADMIN || dbRole.permissions.includes('*')) {
+      return true;
+    }
+
+    return false;
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BCRYPT -->
+      <div id="tab-bcrypt" class="tab-content">
+        <div class="explanation-banner">
+          <h2>2. Protection des Données Sensibles</h2>
+          <p>Pour empêcher la lecture en clair des mots de passe en cas de fuite de la base de données, les mots de passe sont hachés avec un "sel" (salt) via <strong>bcrypt</strong> lors de la création et de la modification du compte.</p>
+          <ul>
+            <li><strong>hash.helper.ts</strong> : Les fonctions utilitaires enveloppant bcrypt pour hacher et comparer les mots de passe de manière asynchrone et non-bloquante.</li>
+            <li><strong>users.service.ts</strong> : Déclenchement automatique du hachage juste avant d'insérer ou de mettre à jour le compte utilisateur.</li>
+          </ul>
+        </div>
+
+        <div class="code-grid">
+          <!-- 2a. Service usage -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Hachage du mot de passe avant insertion (Création de compte)</span>
+              <span class="file-path">backend/src/core/users/users.service.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">users.service.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">  async create(createUserDto: CreateUserDto) {
+    const existing = await this.findByEmail(createUserDto.email);
+    if (existing) {
+      throw new ConflictException('This email is already in use.');
+    }
+
+    // Sécurisation : Hachage du mot de passe avec Bcrypt (10 rounds de sel)
+    const hashedPassword = await hashPassword(createUserDto.password);
+    
+    const newUser = await this.userRepository.create({
+      ...createUserDto,
+      password: hashedPassword, // <-- Seule l'empreinte hachée est enregistrée
+      role: finalRole,
+    });
+
+    return { id: newUser.id, name: newUser.name, email: newUser.email };
+  }</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2b. Helper implementation -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Fonctions de hachage de mot de passe</span>
+              <span class="file-path">backend/src/common/helpers/hash.helper.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">hash.helper.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">import * as bcrypt from 'bcrypt';
+
+const SALT_ROUNDS = 10; // Niveau de complexité du sel (Security vs Performance)
+
+/**
+ * Hache un mot de passe en utilisant Bcrypt
+ */
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, SALT_ROUNDS);
+}
+
+/**
+ * Compare un mot de passe en clair avec son empreinte (hash)
+ */
+export async function comparePassword(
+  password: string,
+  hash: string,
+): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HELMET -->
+      <div id="tab-helmet" class="tab-content">
+        <div class="explanation-banner">
+          <h2>3. Sécurisation des Requêtes HTTP</h2>
+          <p>Le middleware <strong>Helmet.js</strong> est activé globalement pour configurer automatiquement 15 en-têtes HTTP de sécurité standards. Cela protège l'application des attaques classiques.</p>
+          <ul>
+            <li><strong>Protection XSS</strong> (via <code>X-XSS-Protection</code>).</li>
+            <li><strong>Clickjacking</strong> (via <code>X-Frame-Options: SAMEORIGIN</code>).</li>
+            <li><strong>Vol de type MIME</strong> (via <code>X-Content-Type-Options: nosniff</code>).</li>
+            <li><strong>Sécurisation du referer</strong> (via <code>Referrer-Policy</code>).</li>
+          </ul>
+        </div>
+
+        <div class="code-grid">
+          <div class="code-item">
+            <div class="section-title">
+              <span>Activation de Helmet dans l'initialisation de l'application</span>
+              <span class="file-path">backend/src/main.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">main.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  // Sécurisation : Activation des filtres d'en-tête HTTP Helmet
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' }, // Support CORS pour les fichiers statiques
+    }),
+  );
+
+  app.useGlobalPipes(new ValidationPipe()); // <-- Activation globale des Pipes de validation (DTO)
+
+  app.enableCors({
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    credentials: true,
+  });
+
+  app.setGlobalPrefix('api');
+  await app.listen(3000);
+}
+bootstrap();</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DTOs & VALIDATOR -->
+      <div id="tab-validator" class="tab-content">
+        <div class="explanation-banner">
+          <h2>4. Validation des Données Entrantes</h2>
+          <p>Pour empêcher les attaques par injection de données corrompues (injections de scripts, payload malformé), les données envoyées par l'utilisateur sont filtrées et validées par des <strong>DTO (Data Transfer Objects)</strong> décorés avec <code>class-validator</code>.</p>
+          <ul>
+            <li><strong>Validation stricte</strong> : Les types, longueurs et formats de champs (adresse mail, chaînes vides) sont vérifiés automatiquement au niveau réseau.</li>
+            <li><strong>Refus automatique</strong> : Si un paramètre ne respecte pas ces règles, l'API renvoie immédiatement une erreur <code>400 Bad Request</code> sans jamais solliciter la base de données.</li>
+          </ul>
+        </div>
+
+        <div class="code-grid">
+          <!-- 4a. DTO definition -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Déclaration des contraintes de validation sur le DTO</span>
+              <span class="file-path">backend/src/core/users/dto/create-user.dto.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">create-user.dto.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsNotEmpty, MinLength, IsIn, IsOptional } from 'class-validator';
+import { UserRole } from '../../../common/enum/role.enum';
+
+export class CreateUserDto {
+  @ApiProperty({ description: "Nom de l'utilisateur" })
+  @IsNotEmpty({ message: 'Le nom est obligatoire.' }) // Valide que la valeur n'est pas vide
+  name: string;
+
+  @ApiProperty({ description: "Email de l'utilisateur" })
+  @IsEmail({}, { message: 'Format email invalide.' }) // Valide la structure de l'email
+  email: string;
+
+  @ApiProperty({ description: 'Mot de passe (minimum 6 caractères)' })
+  @MinLength(6, { message: 'Le mot de passe doit contenir au moins 6 caractères.' })
+  password: string;
+
+  @ApiProperty({ enum: UserRole, required: false })
+  @IsOptional()
+  @IsIn([UserRole.CLIENT, UserRole.VENDEUR, UserRole.LIVREUR]) // Limite strictement aux rôles autorisés
+  role?: UserRole;
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4b. Controller route receiving it -->
+          <div class="code-item">
+            <div class="section-title">
+              <span>Utilisation du DTO avec le décorateur @Body() dans un controlleur</span>
+              <span class="file-path">backend/src/core/users/users.controller.ts</span>
+            </div>
+            <div class="editor-window">
+              <div class="editor-header">
+                <div class="window-controls">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <div class="window-title">users.controller.ts</div>
+                <div class="window-actions">TypeScript</div>
+              </div>
+              <div class="editor-body">
+                <pre><code class="language-typescript">  @ApiOperation({ summary: 'Create a new user (Public)' })
+  @ApiResponse({ status: 201, description: 'User created successfully' })
+  @Post()
+  create(@Body() createUserDto: CreateUserDto) { 
+    // Le Pipe de validation global (NestJS ValidationPipe) analyse 'createUserDto' 
+    // par rapport aux décorateurs définis dans class-validator. 
+    // Si invalide, il intercepte la requête avant que cette fonction ne commence.
+    
+    if (
+      createUserDto.role === UserRole.ADMIN ||
+      createUserDto.role === UserRole.SUPER_ADMIN
+    ) {
+      createUserDto.role = UserRole.CLIENT; // Protection contre l'escalade de privilèges
+    }
+    return this.usersService.create(createUserDto);
+  }</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      Généré avec ❤️ pour Afrigari — Preuves de Sécurité
+    </footer>
+  </div>
+
+  <!-- PrismJS scripts for Syntax Highlighting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+  <script>
+    function switchTab(evt, tabId) {
+      // Hide all tabs
+      const tabContents = document.getElementsByClassName('tab-content');
+      for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove('active');
+      }
+
+      // Remove active class from all buttons
+      const tabBtns = document.getElementsByClassName('tab-btn');
+      for (let i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].classList.remove('active');
+      }
+
+      // Show current tab and set active button
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+  </script>
+</body>
+</html>

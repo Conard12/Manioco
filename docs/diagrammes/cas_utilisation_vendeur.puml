@@ -1,0 +1,105 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam ranksep 80
+skinparam nodesep 20
+
+' Acteurs
+actor Vendeur as "Vendeur"
+actor Client as "Client (Acheteur)"
+
+package "SYSTEME MANIOCO - Espace Vendeur" {
+  ' Authentification en haut
+  usecase UC_Auth as "S'authentifier"
+  usecase UC_Inscrire as "S'inscrire (Créer un compte)"
+  
+  ' Onboarding / KYC (Indépendants)
+  usecase UC_SoumettreKYC as "Soumettre son KYC\n(Vérification d'identité)"
+  usecase UC_SuivreValidationKYC as "Suivre l'état de validation du KYC"
+  
+  ' Gestion Boutique
+  usecase UC_ConfigBoutique as "Configurer sa boutique\n(Nom, description, adresse)"
+  
+  ' Produits et Stocks
+  usecase UC_GerProd as "Gérer ses produits et stocks"
+  usecase UC_AjoutProd as "Ajouter un nouveau produit"
+  usecase UC_ModifProd as "Modifier les détails d'un produit"
+  usecase UC_SuppProd as "Supprimer un produit"
+  usecase UC_MajStock as "Mettre à jour le stock"
+  usecase UC_ConvertStock as "Convertir les unités\n(Sacs/Demi-sacs en Kg)"
+  
+  ' Gestion des commandes
+  usecase UC_GerCmdVend as "Gérer ses commandes"
+  usecase UC_ConsulCmd as "Consulter les commandes reçues"
+  usecase UC_AccepterCmd as "Valider/Accepter la commande"
+  usecase UC_RefuserCmd as "Annuler/Refuser la commande"
+  usecase UC_JustifAnnul as "Justifier le refus de commande"
+  usecase UC_ExpedierCmd as "Expédier la commande"
+  
+  ' Finances
+  usecase UC_SuivreRevenus as "Suivre ses revenus"
+  usecase UC_ConsulSolde as "Consulter son solde"
+  usecase UC_ConsulHistRevenus as "Consulter l'historique des gains"
+  
+  ' Communication
+  usecase UC_Discuter as "Discuter avec les acheteurs"
+  
+  ' Support technique
+  usecase UC_GerTickets as "Gérer ses tickets de support"
+  usecase UC_OuvrirTicket as "Ouvrir un nouveau ticket"
+  usecase UC_SuivreTickets as "Consulter l'état de ses tickets"
+  usecase UC_RepondreTicket as "Répondre à un agent du support"
+}
+
+' --- RELATIONS ACTEUR (Gauche) ---
+Vendeur --> UC_Inscrire
+Vendeur --> UC_SoumettreKYC
+Vendeur --> UC_SuivreValidationKYC
+Vendeur --> UC_ConfigBoutique
+Vendeur --> UC_GerProd
+Vendeur --> UC_GerCmdVend
+Vendeur --> UC_SuivreRevenus
+Vendeur --> UC_Discuter
+Vendeur --> UC_GerTickets
+
+' Communication bidirectionnelle avec Client
+UC_Discuter <-- Client : Interagit
+
+' --- LIAISONS ENTRE CAS (Extensions et Inclusions) ---
+
+' Produits & Stocks (Actions unitaires optionnelles)
+UC_AjoutProd -left..> UC_GerProd : <<extend>>
+UC_ModifProd -left..> UC_GerProd : <<extend>>
+UC_SuppProd -left..> UC_GerProd : <<extend>>
+UC_MajStock -left..> UC_GerProd : <<extend>>
+UC_ConvertStock -left..> UC_MajStock : <<extend>>
+
+' Commandes (Consulter est obligatoire, les actions sur commande sont optionnelles)
+UC_GerCmdVend -right..> UC_ConsulCmd : <<include>>
+UC_AccepterCmd -left..> UC_ConsulCmd : <<extend>>
+UC_RefuserCmd -left..> UC_ConsulCmd : <<extend>>
+UC_ExpedierCmd -left..> UC_ConsulCmd : <<extend>>
+UC_JustifAnnul -left..> UC_RefuserCmd : <<extend>>
+
+' Revenus (Actions de consultation optionnelles)
+UC_ConsulSolde -left..> UC_SuivreRevenus : <<extend>>
+UC_ConsulHistRevenus -left..> UC_SuivreRevenus : <<extend>>
+
+' Support (Actions de ticket optionnelles)
+UC_OuvrirTicket -left..> UC_GerTickets : <<extend>>
+UC_SuivreTickets -left..> UC_GerTickets : <<extend>>
+UC_RepondreTicket -left..> UC_SuivreTickets : <<extend>>
+
+' --- INCLUSIONS D'AUTHENTIFICATION ÉPURÉES (Cas racines + Actions sensibles hors session) ---
+UC_SoumettreKYC ..> UC_Auth : <<include>>
+UC_SuivreValidationKYC ..> UC_Auth : <<include>>
+UC_ConfigBoutique ..> UC_Auth : <<include>>
+UC_GerProd ..> UC_Auth : <<include>>
+UC_GerCmdVend ..> UC_Auth : <<include>>
+UC_SuivreRevenus ..> UC_Auth : <<include>>
+UC_Discuter ..> UC_Auth : <<include>>
+UC_GerTickets ..> UC_Auth : <<include>>
+
+@endum
